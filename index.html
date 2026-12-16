@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNITE登場ポケモン全部言えるかな？</title>
+<title>ポケモンユナイト全部言えるかな？</title>
 <style>
 :root {
   --bg:#f3f5f8;
@@ -150,7 +150,7 @@ footer {
 </head>
 <body>
 <main>
-  <h1>UNITEライセンス全部言えるかな？</h1>
+  <h1>ポケモンユナイト全部言えるかな？</h1>
   <div class="subtitle">制限時間10分！何匹答えられる？</div>
 
   <section class="panel">
@@ -242,24 +242,41 @@ function normalize(value) {
     .toLowerCase();
 }
 
-
+/* 別名設定：通常形とメガシンカを混同しない */
 const aliases = {
   "アローラキュウコン": ["キュウコン"],
   "アローラライチュウ": ["ライチュウ"],
   "ガラルギャロップ": ["ギャロップ"],
   "ミュウツーX": ["ミュウツーエックス"],
   "ミュウツーY": ["ミュウツーワイ"],
-  "メガルカリオ": ["ルカリオ"],
-  "メガリザードンX": ["リザードン", "メガリザードンエックス"],
-  "メガリザードンY": ["リザードン", "メガリザードンワイ"],
-  "メガギャラドス": ["ギャラドス"]
+  "メガリザードンX": ["メガリザードンエックス"],
+  "メガリザードンY": ["メガリザードンワイ"]
 };
 
+/* フォーム違いの画像ID */
+const FORM_SPRITE_IDS = {
+  "アローラキュウコン": 10104,
+  "アローラライチュウ": 10100,
+  "ガラルギャロップ": 10163,
+  "ミュウツーX": 10043,
+  "ミュウツーY": 10044,
+  "メガルカリオ": 10059,
+  "メガリザードンX": 10034,
+  "メガリザードンY": 10035,
+  "メガギャラドス": 10041
+};
 
-function spriteURL(id) {
+function spriteURL(id, name) {
+  const formId = FORM_SPRITE_IDS[name];
+
+  if (formId) {
+    return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" + formId + ".png";
+  }
+
   if (id <= 649) {
     return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/" + id + ".png";
   }
+
   return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" + id + ".png";
 }
 
@@ -287,10 +304,16 @@ function showPokemon(index) {
   cell.classList.add("correct");
 
   const img = document.createElement("img");
-  img.src = spriteURL(pokemon[1]);
+  img.src = spriteURL(pokemon[1], pokemon[0]);
   img.alt = pokemon[0];
+
   img.onerror = function() {
-    this.style.display = "none";
+    if (this.dataset.fallback !== "1") {
+      this.dataset.fallback = "1";
+      this.src = spriteURL(pokemon[1], "");
+    } else {
+      this.style.display = "none";
+    }
   };
 
   cell.innerHTML = "";
@@ -317,6 +340,7 @@ function submitAnswer() {
     const target = normalize(pokemon[0]);
     const extra = aliases[pokemon[0]] || [];
     const accepted = [target,...extra.map(normalize)];
+
     if (accepted.includes(value) && !answered.has(index)) {
       found = index;
     }
@@ -372,7 +396,7 @@ function updateTimer() {
 }
 
 function finish() {
-  if (ended) return;
+  if (ended || !started) return;
   ended = true;
   started = false;
   clearInterval(interval);
@@ -394,7 +418,7 @@ function closeModal() {
 
 function shareResult() {
   const count = answered.size;
-  const text = "UNITEライセンス全部言えるかな？\n" +
+  const text = "ポケモンユナイト全部言えるかな？\n" +
     count + " / " + TOTAL + "匹正解！\n" +
     "あなたは何匹言える？";
 
