@@ -151,12 +151,12 @@ footer {
 <body>
 <main>
   <h1>ポケモンユナイト全部言えるかな？</h1>
-  <div class="subtitle">制限時間10分！何匹答えられる？</div>
+  <div class="subtitle">制限時間20分！何匹答えられる？</div>
 
   <section class="panel">
     <div class="stats">
       <div class="stat"><strong id="count">0 / 102</strong><span>正解数</span></div>
-      <div class="stat"><strong id="timer">10:00</strong><span>残り時間</span></div>
+      <div class="stat"><strong id="timer">20:00</strong><span>残り時間</span></div>
       <div class="stat"><strong id="percent">0%</strong><span>達成率</span></div>
     </div>
   </section>
@@ -227,7 +227,7 @@ const TOTAL = DATA.length;
 const answered = new Set();
 let started = false;
 let ended = false;
-let remaining = 600;
+let remaining = 1200;
 let interval = null;
 
 const grid = document.getElementById("grid");
@@ -368,7 +368,7 @@ function startGame() {
 
   clearInterval(interval);
   answered.clear();
-  remaining = 600;
+  remaining = 1200;
   started = true;
   ended = false;
   input.disabled = false;
